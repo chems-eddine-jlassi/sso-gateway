@@ -1,0 +1,56 @@
+logging:
+  level:
+    root: debug
+    org:
+      springframework:
+        cloud:
+          gateway: debug
+
+server:
+  port: 8083
+  address: backend-gateway-client
+
+spring:
+  application.name: backend-gateway-client
+  cloud:
+    gateway:
+      default-filters:
+        - TokenRelay=
+        - SaveSession
+      routes:
+        - id: route1
+          uri: http://backend-resources:8082/resourceserver01
+          predicates:
+            Path=/resourceserver01/**
+          filters:
+            - name: Retry
+              args:
+                retries: 3
+                methods: GET
+                backoff:
+                  firstBackoff: 10000ms
+                  maxBackoff: 50000ms
+        - id: angular
+          uri: http://backend-gateway-client:4200/
+          predicates:
+            Path=/**
+
+  security:
+    oauth2:
+      client:
+        registration:
+          gateway:
+            provider: my-provider
+            client-id: makerlink-client
+            client-secret: makerlink_secret
+            authorization-grant-type: authorization_code
+            redirect-uri: "http://backend-gateway-client:8083/login/oauth2/code/{registrationId}"
+            scope:
+              - openid
+              - email
+              - profile
+              - address
+              - phone
+        provider:
+          my-provider:
+            issuer-uri: http://localhost:8081
