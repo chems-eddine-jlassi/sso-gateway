@@ -37,7 +37,7 @@ public class GetTemplate {
             return restTemplate.exchange(requestEntity, String.class);
         } catch (Exception e) {
 
-            throw new RevokeTokenException("Error calling the endpoint: " + e.getMessage());
+            throw new RevokeTokenException("Error occurred when calling the endpoint: " + e.getMessage());
         }
     }
 
